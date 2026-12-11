@@ -1,36 +1,52 @@
-(function(){
-  var toggle=document.getElementById('navToggle');
-  var nav=document.getElementById('mainNav');
-  if(toggle&&nav){toggle.addEventListener('click',function(){var open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',open?'true':'false');});nav.addEventListener('click',function(e){if(e.target.tagName==='A')nav.classList.remove('open');});}
-  var activeFilter='all';
-  var searchInput=document.getElementById('globalSearch');
-  var countEl=document.getElementById('resultCount');
-  function apply(){
-    var q=(searchInput&&searchInput.value.trim())||'';
-    var cards=document.querySelectorAll('.filterable .card');
-    var shown=0;
-    cards.forEach(function(c){
-      var cats=(c.getAttribute('data-category')||'').split(/\s+/);
-      var name=(c.getAttribute('data-name')||'')+' '+c.textContent;
-      var okFilter=(activeFilter==='all'||cats.indexOf(activeFilter)!==-1);
-      var okSearch=(!q||name.indexOf(q)!==-1);
-      var show=okFilter&&okSearch;
-      c.hidden=!show;
-      if(show)shown++;
+(function () {
+  var toggle = document.querySelector('.nav-toggle');
+  var nav = document.getElementById('mainNav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    if(countEl)countEl.textContent=q||activeFilter!=='all' ? ('النتائج الظاهرة: '+shown) : '';
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') { nav.classList.remove('open'); }
+    });
   }
-  document.querySelectorAll('.filter-btn').forEach(function(b){
-    b.addEventListener('click',function(){
-      document.querySelectorAll('.filter-btn').forEach(function(x){x.classList.remove('active');});
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.filterable'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var input = document.getElementById('globalSearch');
+  var count = document.getElementById('resultCount');
+  var activeCat = 'all';
+
+  function norm(s) {
+    return (s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+  }
+
+  function apply() {
+    var q = norm(input ? input.value.trim() : '');
+    var shown = 0;
+    cards.forEach(function (c) {
+      var cat = c.getAttribute('data-cat') || '';
+      var text = norm(c.getAttribute('data-text') || '');
+      var okCat = activeCat === 'all' || cat.indexOf(activeCat) !== -1;
+      var okQ = !q || text.indexOf(q) !== -1;
+      var show = okCat && okQ;
+      c.hidden = !show;
+      if (show) { shown++; }
+    });
+    if (count) {
+      count.textContent = (q || activeCat !== 'all')
+        ? ('الظاهر الآن: ' + shown + ' من ' + cards.length)
+        : '';
+    }
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      chips.forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
-      activeFilter=b.getAttribute('data-filter');
+      activeCat = b.getAttribute('data-cat') || 'all';
       apply();
-      var target=document.querySelector('.filterable');
-      // scroll to first filterable grid when filtering from top bar if lessons visible
     });
   });
-  if(searchInput)searchInput.addEventListener('input',apply);
-  var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();
-  apply();
+  if (input) { input.addEventListener('input', apply); }
 })();
