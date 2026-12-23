@@ -1,0 +1,3 @@
+# Search indexing is disabled by robots meta tags in HTML.
+User-agent: *
+Allow: /
